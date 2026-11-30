@@ -7,10 +7,10 @@ LDFLAGS  :=
 # ---------------------------------------------------------------------------
 ifeq ($(PLATFORM),WIN64)
   CXXFLAGS += -DWIN64
-  TARGET   := aescrypter.exe
+  TARGET   := aescrypt.exe
 else
   CXXFLAGS += -DLINUX
-  TARGET   := aescrypter
+  TARGET   := aescrypt
 endif
 
 # ---------------------------------------------------------------------------

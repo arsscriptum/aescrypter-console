@@ -48,9 +48,9 @@ extern int     opterr;
 extern bool gLogsEnabled;
 void show_banner() {
     wprintf(L"\n");
-    wprintf(L"%ls v1.17 - Encryption/Decryption tool using AES.\n", APP_ExECUTABLE);
+    wprintf(L"%ls v%ls - Encryption/Decryption tool using AES.\n", APP_ExECUTABLE, APP_VERSION);
     wprintf(L"Copyright(C) 1999 - 2023  Guillaume Plante\n");
-    wprintf(L"arsscriptum - arsscriptum.ddns.net\n");
+    wprintf(L"arsscriptum - arsscriptum.ca\n");
     wprintf(L"\n");
 }
 
@@ -70,6 +70,8 @@ void show_usage() {
     wprintf(L"  -o, --output <path>        : output file\n");
     wprintf(L"  -k, --key-file <path>      : encrypt/decrypt using a key stored in a file\n");
     wprintf(L"  -f, --force                : overwrite output file if exists\n");
+    wprintf(L"  -q, --quiet                : quiet\n");
+    wprintf(L"  -v, --version              : version\n");
     wprintf(L"  -g, --generate <path>      : only with 'encrypt' option: generate a key and store in a file\n");
     wprintf(L"  -h, --help                 : show this help message\n");
 }
@@ -125,6 +127,13 @@ int parse_arguments(int argc, wchar_t* argv[], aescrypter_options* options) {
         else if (wcscmp(argv[i], L"--force") == 0 || wcscmp(argv[i], L"-f") == 0) {
             options->force = 1;
         }
+        else if (wcscmp(argv[i], L"--quiet") == 0 || wcscmp(argv[i], L"-q") == 0) {
+            options->quiet = 1;
+        }
+        else if (wcscmp(argv[i], L"--version") == 0 || wcscmp(argv[i], L"-v") == 0) {
+            options->version = 1;
+        }
+        
         else if (wcscmp(argv[i], L"--password") == 0 || wcscmp(argv[i], L"-p") == 0) {
             if (i + 1 < argc) {
                 options->password = argv[++i];
@@ -204,11 +213,11 @@ bool delete_file_if_exists(const std::string& file_name) {
 
         // Attempt to delete the file
         if (std::remove(file_name.c_str()) == 0) {
-            std::cout << "File '" << file_name << "' deleted successfully." << std::endl;
+            //std::cout << "File '" << file_name << "' deleted successfully." << std::endl;
             return true;  // File deleted successfully
         }
         else {
-            std::cerr << "Error: Unable to delete file '" << file_name << "'." << std::endl;
+            //std::cerr << "Error: Unable to delete file '" << file_name << "'." << std::endl;
             return false; // File deletion failed
         }
     }
@@ -253,6 +262,15 @@ void dump_cmd_options(const aescrypter_options* options) {
         COPTION("output_file", "not set, will be detected");
 
     }
+    if (options->force) {
+        COPTIONW("force", L"1");
+    }    
+    if (options->quiet) {
+        COPTIONW("quiet", L"1");
+    }    
+    if (options->version) {
+        COPTIONW("version", L"1");
+    }    
     // Print other options if provided
     if (options->password) {
         COPTIONW("password", options->password);
@@ -319,8 +337,6 @@ static int app_main(int argc, wchar_t* argv[]) {
     gLogsEnabled = false;
 #endif
 
-    show_banner();
-
     int result = parse_arguments(argc, argv, &options);
     if (result != 0) return result;
 #ifdef _DEBUG
@@ -329,6 +345,11 @@ static int app_main(int argc, wchar_t* argv[]) {
         dump_cmd_options(&options);
     }
 #endif
+
+    if (!options.quiet) {
+        show_banner();
+    }
+
     if (!options.input_file_set) {
         COUTERR("Error: Missing file\n");
         return -1;

@@ -28,12 +28,12 @@
 #define MAX_FILENAME_LEN  1024
 
 #ifdef WIN64
-#  define APP_ExECUTABLE L"AesCrypter.exe"
+#  define APP_ExECUTABLE L"AesCrypt.exe"
 #else
-#  define APP_ExECUTABLE L"aescrypter"
+#  define APP_ExECUTABLE L"aescrypt"
 #endif
-#define APP_NAME "AesCrypter"
-
+#define APP_NAME "aescrypt"
+#define APP_VERSION L"1.20"
 typedef enum {
     UNINIT = 0,
     DECRYPT = 1,
@@ -57,6 +57,8 @@ struct aescrypter_options {
     int analyse;
     int mode;
     int force;
+    int quiet;
+    int version;
     int read_password;
     int input_file_set;
     int output_file_set;
@@ -72,7 +74,7 @@ struct aescrypter_options {
     wchar_t* output_file;
     // Constructor to initialize default values
     aescrypter_options()
-        : encrypt(0), decrypt(0), analyse(0), read_password(0), input_file_set(0), output_file_set(0), force(0),
+        : encrypt(0), decrypt(0), analyse(0), read_password(0), input_file_set(0), output_file_set(0), force(0), quiet(0), version(0),
         password(nullptr), cert_path(nullptr),
         key_file(nullptr), generate_path(nullptr), input_file(nullptr), output_file(nullptr)
     {
